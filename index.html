@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neuroplasticity & Continual Learning: An Interactive Report</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fdfbf7; /* Warm neutral background */
+            color: #1f2937;
+        }
+        
+        h1, h2, h3, h4 {
+            font-family: 'Merriweather', serif;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px; /* Max width constraint */
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px; /* Base height */
+            max-height: 400px;
+        }
+
+        /* Specific interaction styles */
+        .interactive-card {
+            transition: all 0.3s ease;
+        }
+        .interactive-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        .synapse-node {
+            transition: all 0.3s ease;
+        }
+        .synapse-node.active {
+            background-color: #e5e7eb;
+            border-color: #4b5563;
+        }
+    </style>
+    <!-- Chosen Palette: "Academic Warmth" - Background: #fdfbf7 (Warm Cream), Text: #1f2937 (Charcoal), Accents: #0f766e (Teal/Seafoam), #b45309 (Muted Amber) -->
+    <!-- Application Structure Plan: 
+         1. Hero Section: Title and Abstract Summary.
+         2. The Problem Explorer: "Catastrophic Forgetting" simulation. Users can "train" a network and see old memories vanish.
+         3. The Solution Architecture: "Dynamic Nested Hierarchies". An interactive block diagram where users click layers to understand the role of Neuroplasticity.
+         4. Comparative Analysis: Radar chart comparing Standard DL, EWC, and the Proposed Method on key metrics.
+         5. Implementation & Future: A grid of references and future directions.
+         Rationale: This flow takes the user from the "Why" (The problem) to the "How" (The solution) to the "Proof" (Analysis), mirroring the scientific narrative but allowing non-linear exploration.
+    -->
+    <!-- Visualization & Content Choices:
+         1. Line Chart (Chart.js): Visualizing accuracy drop over time (The Problem). Goal: Inform/Change. Interaction: Buttons to simulate training tasks.
+         2. Interactive Hierarchy (HTML/CSS Grid): Representing DNH architecture. Goal: Organize. Interaction: Click to reveal details. No SVG used.
+         3. Radar Chart (Chart.js): Comparing system attributes. Goal: Compare. Interaction: Toggle datasets.
+         4. Reference Grid: Textual data. Goal: Inform.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="antialiased">
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-[#fdfbf7]/90 backdrop-blur-md border-b border-gray-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex-shrink-0 flex items-center">
+                    <span class="text-teal-700 font-bold text-xl tracking-tight">Neuro<span class="text-amber-700">Arch</span></span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <button onclick="scrollToSection('hero')" class="text-gray-600 hover:text-teal-700 px-3 py-2 rounded-md text-sm font-medium transition-colors">Abstract</button>
+                    <button onclick="scrollToSection('problem')" class="text-gray-600 hover:text-teal-700 px-3 py-2 rounded-md text-sm font-medium transition-colors">The Problem</button>
+                    <button onclick="scrollToSection('solution')" class="text-gray-600 hover:text-teal-700 px-3 py-2 rounded-md text-sm font-medium transition-colors">The Solution</button>
+                    <button onclick="scrollToSection('analysis')" class="text-gray-600 hover:text-teal-700 px-3 py-2 rounded-md text-sm font-medium transition-colors">Analysis</button>
+                </div>
+                <!-- Mobile menu button placeholder -->
+                <div class="md:hidden flex items-center">
+                   <button id="mobile-menu-btn" class="text-gray-600 hover:text-teal-700 focus:outline-none">
+                       <span class="text-2xl">☰</span>
+                   </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-[#fdfbf7] border-b border-gray-200">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <button onclick="scrollToSection('hero')" class="block w-full text-left text-gray-600 hover:text-teal-700 px-3 py-2 rounded-md text-base font-medium">Abstract</button>
+                <button onclick="scrollToSection('problem')" class="block w-full text-left text-gray-600 hover:text-teal-700 px-3 py-2 rounded-md text-base font-medium">The Problem</button>
+                <button onclick="scrollToSection('solution')" class="block w-full text-left text-gray-600 hover:text-teal-700 px-3 py-2 rounded-md text-base font-medium">The Solution</button>
+                <button onclick="scrollToSection('analysis')" class="block w-full text-left text-gray-600 hover:text-teal-700 px-3 py-2 rounded-md text-base font-medium">Analysis</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-24">
+
+        <!-- Hero Section -->
+        <section id="hero" class="text-center space-y-6 max-w-4xl mx-auto animate-fade-in-up">
+            <div class="inline-block px-4 py-1.5 bg-teal-50 text-teal-700 rounded-full text-sm font-semibold mb-4 border border-teal-100">
+                Based on Research by Rooney Odhiambo
+            </div>
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-900 leading-tight">
+                Neuroplasticity-Inspired Architectures for <span class="text-teal-700">Lifelong Intelligence</span>
+            </h1>
+            <h2 class="text-xl md:text-2xl text-gray-500 font-light italic">
+                From Synaptic Consolidation to Dynamic Nested Hierarchies
+            </h2>
+            <p class="text-lg text-gray-600 leading-relaxed">
+                Artificial Intelligence faces a critical barrier: <strong>temporal rigidity</strong>. While standard Deep Learning excels at static tasks, it suffers from "Catastrophic Forgetting" in dynamic environments. This interactive report explores a novel solution inspired by the human brain: <strong>Dynamic Nested Hierarchies (DNH)</strong>, enabling systems to learn new skills without erasing the old.
+            </p>
+            <div class="flex justify-center gap-4 pt-4">
+                <button onclick="scrollToSection('problem')" class="bg-teal-700 hover:bg-teal-800 text-white font-bold py-3 px-8 rounded-lg transition-colors shadow-lg">
+                    Explore the Problem
+                </button>
+                <button onclick="scrollToSection('solution')" class="bg-white hover:bg-gray-50 text-teal-700 font-bold py-3 px-8 rounded-lg border border-teal-200 transition-colors shadow-sm">
+                    See the Architecture
+                </button>
+            </div>
+        </section>
+
+        <!-- The Problem: Catastrophic Forgetting -->
+        <section id="problem" class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="p-8 md:p-12 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div class="space-y-6">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="w-8 h-8 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center font-bold">1</div>
+                        <h3 class="text-2xl font-bold text-gray-900">The Barrier: Catastrophic Forgetting</h3>
+                    </div>
+                    <p class="text-gray-600 leading-relaxed">
+                        When a standard Neural Network learns a new task (Task B), it optimizes its weights specifically for that new challenge. This optimization often moves the weights in a direction <strong>orthogonal or opposite</strong> to what was needed for the previous task (Task A).
+                    </p>
+                    <p class="text-gray-600 leading-relaxed">
+                        The result? The network becomes an expert at the new task but completely "forgets" the old one, dropping from superhuman performance to random chance.
+                    </p>
+                    
+                    <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-md">
+                        <h4 class="font-bold text-amber-800 mb-1">Interactive Simulation</h4>
+                        <p class="text-sm text-amber-700">
+                            Use the buttons below to simulate training a standard network versus the proposed DNH model on sequential tasks. Watch the "Task A Accuracy" line.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap gap-3 pt-4">
+                        <button id="train-task-a" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-4 rounded transition-colors">
+                            1. Train Task A
+                        </button>
+                        <button id="train-task-b" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-4 rounded transition-colors" disabled>
+                            2. Train Task B
+                        </button>
+                        <button id="train-task-c" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-4 rounded transition-colors" disabled>
+                            3. Train Task C
+                        </button>
+                        <button id="reset-sim" class="bg-red-50 hover:bg-red-100 text-red-600 font-semibold py-2 px-4 rounded transition-colors">
+                            Reset
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 rounded-xl p-4 border border-gray-200 flex flex-col justify-center h-full">
+                    <h4 class="text-center font-semibold text-gray-700 mb-4">Task A Accuracy Over Time</h4>
+                    <div class="chart-container">
+                        <canvas id="forgettingChart"></canvas>
+                    </div>
+                    <p id="chart-caption" class="text-center text-sm text-gray-500 mt-4 h-6">Waiting to start training...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- The Solution: Dynamic Nested Hierarchies -->
+        <section id="solution" class="space-y-8">
+            <div class="max-w-3xl mx-auto text-center space-y-4">
+                <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-teal-100 text-teal-600 font-bold text-xl mb-2">2</div>
+                <h3 class="text-3xl font-bold text-gray-900">The Solution: Dynamic Nested Hierarchies</h3>
+                <p class="text-gray-600 text-lg">
+                    Inspired by the brain's <strong>synaptic consolidation</strong> and <strong>neurogenesis</strong>, the proposed architecture segregates knowledge. It doesn't overwrite the entire brain for every new task; it allocates specific "modules" or sub-networks while preserving the core stability of previous learning.
+                </p>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-lg border border-teal-100 overflow-hidden">
+                <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-gray-200">
+                    
+                    <!-- Interactive Diagram Column -->
+                    <div class="md:col-span-2 p-8 bg-gradient-to-br from-gray-50 to-white">
+                        <h4 class="text-lg font-bold text-gray-800 mb-6 flex items-center gap-2">
+                            <span>🏗️</span> Architecture Map <span class="text-xs font-normal text-gray-500 ml-2">(Click components to explore)</span>
+                        </h4>
+                        
+                        <!-- CSS Grid Tree Diagram -->
+                        <div class="flex flex-col items-center space-y-8 select-none">
+                            
+                            <!-- Level 1: Global Executive -->
+                            <div class="relative group cursor-pointer" onclick="showDetail('global')">
+                                <div class="w-64 p-4 bg-gray-800 text-white rounded-xl shadow-md text-center border-2 border-transparent hover:border-teal-400 transition-all z-10 relative">
+                                    <div class="font-bold text-lg">Global Executive</div>
+                                    <div class="text-xs text-gray-400 mt-1">Meta-Controller</div>
+                                </div>
+                                <!-- Connector -->
+                                <div class="absolute top-full left-1/2 w-0.5 h-8 bg-gray-300 -ml-px"></div>
+                            </div>
+
+                            <!-- Level 2: Task Routers -->
+                            <div class="flex gap-8 md:gap-16 relative">
+                                <!-- Connector Bar -->
+                                <div class="absolute -top-8 left-1/4 right-1/4 h-8 border-t-2 border-l-2 border-r-2 border-gray-300 rounded-t-xl"></div>
+
+                                <!-- Router A -->
+                                <div class="relative group cursor-pointer" onclick="showDetail('consolidation')">
+                                    <div class="w-40 p-3 bg-teal-600 text-white rounded-lg shadow-md text-center hover:bg-teal-700 transition-all">
+                                        <div class="font-bold">Stable Context</div>
+                                        <div class="text-xs text-teal-100 opacity-80">Consolidated Memory</div>
+                                    </div>
+                                    <div class="absolute top-full left-1/2 w-0.5 h-6 bg-teal-200 -ml-px"></div>
+                                </div>
+
+                                <!-- Router B -->
+                                <div class="relative group cursor-pointer" onclick="showDetail('plasticity')">
+                                    <div class="w-40 p-3 bg-amber-500 text-white rounded-lg shadow-md text-center hover:bg-amber-600 transition-all">
+                                        <div class="font-bold">Plastic Context</div>
+                                        <div class="text-xs text-amber-100 opacity-80">Active Learning</div>
+                                    </div>
+                                    <div class="absolute top-full left-1/2 w-0.5 h-6 bg-amber-200 -ml-px"></div>
+                                </div>
+                            </div>
+
+                            <!-- Level 3: Modules -->
+                            <div class="flex gap-4 md:gap-12">
+                                <div class="w-24 p-2 bg-gray-100 border border-gray-300 rounded text-center text-xs text-gray-500">Task A<br>(Frozen)</div>
+                                <div class="w-24 p-2 bg-gray-100 border border-gray-300 rounded text-center text-xs text-gray-500">Task B<br>(Frozen)</div>
+                                <div class="w-24 p-2 bg-white border-2 border-amber-400 border-dashed rounded text-center text-xs text-gray-800 font-bold shadow-sm animate-pulse">Task C<br>(Training)</div>
+                                <div class="w-24 p-2 bg-gray-50 border border-gray-200 rounded text-center text-xs text-gray-400 italic">Empty<br>Slot</div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Detail Panel Column -->
+                    <div class="p-8 flex flex-col justify-center bg-white min-h-[400px]">
+                        <div id="detail-panel">
+                            <h5 id="detail-title" class="text-xl font-bold text-teal-800 mb-3">Interactive Guide</h5>
+                            <p id="detail-text" class="text-gray-600 leading-relaxed">
+                                Click on the blocks in the diagram to understand how Dynamic Nested Hierarchies solve the stability-plasticity dilemma.
+                            </p>
+                            <div id="detail-meta" class="mt-6 pt-6 border-t border-gray-100 hidden">
+                                <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Key Mechanism</span>
+                                <p id="detail-mechanism" class="text-sm font-medium text-gray-800 mt-1">...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Comparative Analysis -->
+        <section id="analysis" class="bg-gray-900 rounded-3xl text-white overflow-hidden shadow-2xl">
+            <div class="p-8 md:p-12">
+                <div class="max-w-3xl mb-10">
+                    <h3 class="text-3xl font-bold mb-4">Performance Landscape</h3>
+                    <p class="text-gray-400 text-lg">
+                        How does the Dynamic Nested Hierarchy (DNH) compare to standard approaches like simple Finetuning or Elastic Weight Consolidation (EWC)?
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                    <!-- Radar Chart Container -->
+                    <div class="chart-container bg-gray-800/50 rounded-xl p-4">
+                        <canvas id="radarChart"></canvas>
+                    </div>
+
+                    <!-- Metrics Breakdown -->
+                    <div class="space-y-6">
+                        <h4 class="text-xl font-semibold text-teal-400 border-b border-gray-700 pb-2">Key Advantages</h4>
+                        
+                        <div class="flex gap-4 items-start">
+                            <div class="w-10 h-10 rounded bg-gray-800 flex items-center justify-center text-xl shadow-inner border border-gray-700">🛡️</div>
+                            <div>
+                                <h5 class="font-bold text-white">Retention (Stability)</h5>
+                                <p class="text-sm text-gray-400 mt-1">Unlike standard methods that overwrite weights, DNH freezes successful modules, ensuring near-perfect retention of previous tasks.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-4 items-start">
+                            <div class="w-10 h-10 rounded bg-gray-800 flex items-center justify-center text-xl shadow-inner border border-gray-700">🌱</div>
+                            <div>
+                                <h5 class="font-bold text-white">Plasticity (Learning)</h5>
+                                <p class="text-sm text-gray-400 mt-1">By dynamically allocating new "neural resources" (new modules), the system maintains high capacity for learning novel information.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-4 items-start">
+                            <div class="w-10 h-10 rounded bg-gray-800 flex items-center justify-center text-xl shadow-inner border border-gray-700">⚡</div>
+                            <div>
+                                <h5 class="font-bold text-white">Efficiency</h5>
+                                <p class="text-sm text-gray-400 mt-1">Selective activation means only relevant parts of the network fire for a given task, reducing computational load during inference compared to massive monolithic models.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- References & Impact -->
+        <section class="border-t border-gray-200 pt-16 pb-10">
+            <h3 class="text-2xl font-bold text-gray-900 mb-8 text-center">Reference Material & Context</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Card 1 -->
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+                    <h5 class="font-bold text-gray-800 mb-2">Core Concepts</h5>
+                    <ul class="text-sm text-gray-600 space-y-2 list-disc list-inside">
+                        <li>Catastrophic Forgetting</li>
+                        <li>Gradient Orthogonality</li>
+                        <li>Synaptic Consolidation</li>
+                        <li>Experience Replay (vs. DNH)</li>
+                    </ul>
+                </div>
+                <!-- Card 2 -->
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+                    <h5 class="font-bold text-gray-800 mb-2">Recent Research (2024-2025)</h5>
+                    <ul class="text-sm text-gray-600 space-y-2">
+                        <li class="truncate"><a href="#" class="text-teal-600 hover:underline">LANCE: Low Rank Activation...</a></li>
+                        <li class="truncate"><a href="#" class="text-teal-600 hover:underline">VLM-Assisted Continual Learning...</a></li>
+                        <li class="truncate"><a href="#" class="text-teal-600 hover:underline">Real-Time On-Device CL...</a></li>
+                    </ul>
+                </div>
+                <!-- Card 3 -->
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+                    <h5 class="font-bold text-gray-800 mb-2">Applications</h5>
+                    <p class="text-sm text-gray-600">
+                        Critical for autonomous agents, robotics, and personalized healthcare assistants where data streams are continuous and non-stationary.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-50 border-t border-gray-200 mt-12 py-12">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-gray-500 text-sm">
+                Interactive Representation of "Enhancing Continual Learning Research" by Rooney Odhiambo.
+            </p>
+            <p class="text-gray-400 text-xs mt-2">
+                Generated by Canvas Create Webapp.
+            </p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Implementation -->
+    <script>
+        // --- Navigation Logic ---
+        function scrollToSection(id) {
+            const element = document.getElementById(id);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth' });
+            }
+            // Close mobile menu if open
+            const mobileMenu = document.getElementById('mobile-menu');
+            if (!mobileMenu.classList.contains('hidden')) {
+                mobileMenu.classList.add('hidden');
+            }
+        }
+
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        });
+
+        // --- Chart 1: Catastrophic Forgetting Line Chart ---
+        const ctxForgetting = document.getElementById('forgettingChart').getContext('2d');
+        
+        // Initial Data Structure
+        const forgettingData = {
+            labels: ['Start', 'Train A', 'End A', 'Train B', 'End B', 'Train C', 'End C'],
+            datasets: [
+                {
+                    label: 'Standard ANN (Task A Performance)',
+                    data: [10, 95, 98, 98, 25, 25, 12], // Drops after Train B starts
+                    borderColor: '#ef4444', // Red for danger/bad
+                    backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                    borderWidth: 3,
+                    tension: 0.4,
+                    fill: false,
+                    pointRadius: 4,
+                    hidden: true // Hidden initially
+                },
+                {
+                    label: 'Proposed DNH (Task A Performance)',
+                    data: [10, 96, 99, 99, 98, 98, 97], // Stays high
+                    borderColor: '#0f766e', // Teal for good
+                    backgroundColor: 'rgba(15, 118, 110, 0.1)',
+                    borderWidth: 3,
+                    borderDash: [5, 5],
+                    tension: 0.4,
+                    fill: false,
+                    pointRadius: 4,
+                    hidden: true // Hidden initially
+                }
+            ]
+        };
+
+        const forgettingChart = new Chart(ctxForgetting, {
+            type: 'line',
+            data: {
+                labels: forgettingData.labels,
+                datasets: forgettingData.datasets
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false,
+                },
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            usePointStyle: true,
+                            font: { family: 'Inter', size: 12 }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                        titleColor: '#1f2937',
+                        bodyColor: '#1f2937',
+                        borderColor: '#e5e7eb',
+                        borderWidth: 1,
+                        padding: 10,
+                        callbacks: {
+                            label: function(context) {
+                                return context.dataset.label + ': ' + context.parsed.y + '% Accuracy';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        title: { display: true, text: 'Accuracy on Task A (%)' },
+                        grid: { borderDash: [2, 4], color: '#f3f4f6' }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+
+        // Simulation Logic
+        let simStep = 0;
+        const btnA = document.getElementById('train-task-a');
+        const btnB = document.getElementById('train-task-b');
+        const btnC = document.getElementById('train-task-c');
+        const btnReset = document.getElementById('reset-sim');
+        const caption = document.getElementById('chart-caption');
+
+        function updateChartDisplay(step) {
+            const standard = forgettingChart.data.datasets[0];
+            const proposed = forgettingChart.data.datasets[1];
+            
+            // Show datasets once simulation starts
+            standard.hidden = false;
+            proposed.hidden = false;
+
+            // Slice data based on step
+            // Step 1 (Train A): Show indices 0, 1, 2
+            // Step 2 (Train B): Show indices 0-4
+            // Step 3 (Train C): Show indices 0-6
+            
+            const maxIndex = step === 1 ? 3 : step === 2 ? 5 : 7;
+            
+            // We manipulate the data array effectively by resetting and pushing
+            // But for simplicity in Chart.js, we can just update the chart with the full data 
+            // and use a "progress" variable to mask if we wanted animation, 
+            // but here simply revealing the full path segment by segment is easier logic.
+            
+            // Actually, let's just use the full data but "cut" it for the visual effect
+            // Re-assigning original data to temp arrays
+            const originalStd = forgettingData.datasets[0].data;
+            const originalProp = forgettingData.datasets[1].data;
+
+            standard.data = originalStd.slice(0, maxIndex);
+            proposed.data = originalProp.slice(0, maxIndex);
+            
+            // Update labels to match
+            forgettingChart.data.labels = forgettingData.labels.slice(0, maxIndex);
+            
+            forgettingChart.update();
+        }
+
+        btnA.addEventListener('click', () => {
+            simStep = 1;
+            updateChartDisplay(1);
+            btnA.disabled = true;
+            btnA.classList.replace('bg-gray-200', 'bg-teal-100');
+            btnA.classList.add('text-teal-800');
+            btnB.disabled = false;
+            btnB.classList.replace('bg-gray-200', 'bg-teal-600');
+            btnB.classList.replace('text-gray-800', 'text-white');
+            caption.textContent = "Both models learn Task A perfectly. Accuracy is high.";
+        });
+
+        btnB.addEventListener('click', () => {
+            simStep = 2;
+            updateChartDisplay(2);
+            btnB.disabled = true;
+            btnB.classList.replace('bg-teal-600', 'bg-teal-100');
+            btnB.classList.replace('text-white', 'text-teal-800');
+            btnC.disabled = false;
+            btnC.classList.replace('bg-gray-200', 'bg-teal-600');
+            btnC.classList.replace('text-gray-800', 'text-white');
+            caption.innerHTML = "Task B training begins. <span class='text-red-500 font-bold'>Standard ANN accuracy crashes</span> due to gradient interference. DNH remains stable.";
+        });
+
+        btnC.addEventListener('click', () => {
+            simStep = 3;
+            updateChartDisplay(3);
+            btnC.disabled = true;
+            btnC.classList.replace('bg-teal-600', 'bg-teal-100');
+            btnC.classList.replace('text-white', 'text-teal-800');
+            caption.innerHTML = "Task C training. Standard ANN has completely forgotten Task A. DNH retains knowledge.";
+        });
+
+        btnReset.addEventListener('click', () => {
+            simStep = 0;
+            // Reset Chart
+            forgettingChart.data.datasets[0].hidden = true;
+            forgettingChart.data.datasets[1].hidden = true;
+            forgettingChart.data.labels = forgettingData.labels; // Restore labels but hidden
+            forgettingChart.update();
+            
+            // Reset Buttons
+            btnA.disabled = false;
+            btnA.className = "flex-1 bg-teal-600 hover:bg-teal-700 text-white font-semibold py-2 px-4 rounded transition-colors";
+            
+            btnB.disabled = true;
+            btnB.className = "flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-4 rounded transition-colors";
+            
+            btnC.disabled = true;
+            btnC.className = "flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-4 rounded transition-colors";
+            
+            caption.textContent = "Simulation reset. Start training to see the results.";
+        });
+        
+        // Initialize Reset State visually
+        btnReset.click();
+
+        // --- Interactive Architecture Detail Logic ---
+        const details = {
+            'global': {
+                title: 'Global Executive (Meta-Controller)',
+                text: 'This top-level component acts as the orchestrator. It detects the nature of the incoming input stream and decides which sub-networks should be activated or if a new learning pathway needs to be established.',
+                mechanism: 'Mechanism: Task Identification & Resource Allocation'
+            },
+            'consolidation': {
+                title: 'Stable Context (Consolidated Memory)',
+                text: 'These are modules containing weights that have been optimized for previous tasks (like Task A). The system freezes these weights ("synaptic consolidation") to prevent the gradients of new tasks from corrupting them.',
+                mechanism: 'Mechanism: Weight Freezing & Synaptic Rigidness'
+            },
+            'plasticity': {
+                title: 'Plastic Context (Active Learning)',
+                text: 'This represents the "neurogenic" part of the network—new capacity added or reserved for the current task (Task C). High learning rates allow for rapid acquisition of new skills without interfering with stable contexts.',
+                mechanism: 'Mechanism: Dynamic Expansion & High Plasticity'
+            }
+        };
+
+        function showDetail(key) {
+            const panel = document.getElementById('detail-panel');
+            const title = document.getElementById('detail-title');
+            const text = document.getElementById('detail-text');
+            const meta = document.getElementById('detail-meta');
+            const mechanism = document.getElementById('detail-mechanism');
+
+            // Simple animation effect
+            panel.style.opacity = '0.5';
+            setTimeout(() => {
+                title.textContent = details[key].title;
+                text.textContent = details[key].text;
+                mechanism.textContent = details[key].mechanism;
+                meta.classList.remove('hidden');
+                panel.style.opacity = '1';
+            }, 150);
+        }
+
+        // --- Chart 2: Comparative Radar Chart ---
+        const ctxRadar = document.getElementById('radarChart').getContext('2d');
+        const radarChart = new Chart(ctxRadar, {
+            type: 'radar',
+            data: {
+                labels: ['Task Retention', 'Learning Speed', 'Model Compactness', 'Inference Efficiency', 'Scalability'],
+                datasets: [
+                    {
+                        label: 'Standard ANN',
+                        data: [20, 90, 95, 80, 40], // Good at learning, compact, but forgets everything (Retention 20)
+                        fill: true,
+                        backgroundColor: 'rgba(239, 68, 68, 0.2)',
+                        borderColor: '#ef4444',
+                        pointBackgroundColor: '#ef4444',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#ef4444'
+                    },
+                    {
+                        label: 'Elastic Weight Consolidation (EWC)',
+                        data: [60, 70, 95, 75, 50], // Better retention, slightly slower learning
+                        fill: true,
+                        backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                        borderColor: '#3b82f6',
+                        pointBackgroundColor: '#3b82f6',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#3b82f6',
+                        hidden: false
+                    },
+                    {
+                        label: 'Proposed DNH',
+                        data: [95, 85, 70, 90, 85], // Excellent retention, efficient inference, slightly larger model size (Compactness lower) due to expansion
+                        fill: true,
+                        backgroundColor: 'rgba(20, 184, 166, 0.2)', // Teal
+                        borderColor: '#14b8a6',
+                        pointBackgroundColor: '#14b8a6',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#14b8a6'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                elements: {
+                    line: { borderWidth: 3 }
+                },
+                scales: {
+                    r: {
+                        angleLines: { color: 'rgba(255, 255, 255, 0.1)' },
+                        grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                        pointLabels: {
+                            color: '#e5e7eb',
+                            font: { size: 12, family: 'Inter' }
+                        },
+                        ticks: { display: false, backdropColor: 'transparent' },
+                        suggestedMin: 0,
+                        suggestedMax: 100
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: { color: 'white', font: { family: 'Inter' } }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        titleColor: '#fff',
+                        bodyColor: '#fff'
+                    }
+                }
+            }
+        });
+
+    </script>
+</body>
+</html>
